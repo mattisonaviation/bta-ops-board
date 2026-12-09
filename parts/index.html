@@ -114,9 +114,14 @@ function search(q){const n=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"
   const words=q.toLowerCase().split(/\s+/).filter(Boolean);
   const hits=D.parts.filter(p=>n(p.pn).includes(k)||n(p.sn).includes(k)||words.every(w=>String(p.desc||"").toLowerCase().includes(w))).slice(0,60);
   el.innerHTML=`<h2>${hits.length?hits.length+(hits.length===60?"+":"")+" found":"No match"}</h2>`+(hits.length?`<div class="card">${sortParts(hits).map(p=>partRow(p,true)).join("")}</div>`:`<div class="muted" style="margin:0 4px">Try fewer characters, or ask maintenance. Installed parts are not listed.</div>`)}
+function vItem(arg){const n=x=>String(x||"").toUpperCase().replace(/[^A-Z0-9]/g,"");const [pn,sn]=arg.split("|");
+  const hits=D.parts.filter(p=>n(p.pn)===n(pn)&&(!sn||n(p.sn)===n(sn)));
+  return `<div class="card"><div class="muted">Item</div><h1 style="margin:2px 0 4px">${esc(pn)}</h1>${sn?`<div class="code">S/N ${esc(sn)}</div>`:""}</div>
+  ${hits.length?`<h2>Where it is</h2><div class="card">${sortParts(hits).map(p=>partRow(p,true)).join("")}</div><div class="muted" style="margin:6px 4px">Tap it to log taking it, putting it back or moving it.</div>`:`<div class="banner">Not in the stock list right now. It may be installed, at a vendor, or not logged yet. Tell maintenance where you found it.</div>`}
+  <div style="margin:14px 4px"><a href="#">All locations</a></div>`}
 function render(){buildLocs();const code=decodeURIComponent(location.hash.slice(1)).toUpperCase();
   $("#stamp").textContent=D.updated?"Updated "+ago(D.updated):"";
-  $("#app").innerHTML=code?vLoc(code):vHome();if(!code&&$("#q"))$("#q").value="";window.scrollTo(0,0)}
+  $("#app").innerHTML=code.startsWith("ITEM/")?vItem(code.slice(5)):code?vLoc(code):vHome();if(!code&&$("#q"))$("#q").value="";window.scrollTo(0,0)}
 
 // ---------- quick log ----------
 const ENT={name:"entry.207922364",loc:"entry.471460917",what:"entry.275158155",pn:"entry.1498893915",sn:"entry.2040984721",qty:"entry.1731112883",notes:"entry.6370737"};
