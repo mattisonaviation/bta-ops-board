@@ -24,9 +24,9 @@ const CHECK = {key: "__CHECK_KEY__", users: ["matt"]};
 const FEAT = {key: crypto.createHmac("sha256", Buffer.from(APG.key, "base64")).update("bta-feature-master").digest("base64")};
 const PRIV = {a: APG, q: QUOTE, k: CHECK}; // wrapped-key field in a login entry -> {key, users}
 const PRIV_NAME = {a: "airports", q: "quote", k: "checkride"};
-// Parts & inventory tile (a link to the BTA Parts page on claude.ai): these usernames always get it, and so does anyone
-// whose crewAuth entry has parts "yes" or "#parts" in its Notes, or who has the "parts" feature switched on in the sheet.
-const PARTS = {users: ["matt", "derek", "thomas"]};
+// Parts & inventory tile: shown to every crew login (Matt, 12/9/26). It opens the parts lookup on this site (no account
+// needed); the full BTA Parts app on claude.ai is a second link for people it is shared with.
+const PARTS = {everyone: true, users: ["matt", "derek", "thomas"]};
 
 const [tpl, snapdir, out, moddir, featPath] = process.argv.slice(2);
 if (!tpl || !snapdir || !out) { console.error("usage: node build_public.mjs <board.html> <snapdir> <out.html> [<moduledir>] [<features.json>]"); process.exit(2); }
@@ -139,7 +139,7 @@ for (const x of users) {
 const faTable = FEATS ? {at: FEATS.at, sheet: FEATS.sheet, features: FEATS.ids, users: featBy.map(f => ({name: f.x.name || f.name, f: f.feats}))} : null;
 for (const {x, name, feats} of featBy) {
   const tb = x.access === "all" ? "all" : (x.pilotId && blobs[x.pilotId] ? x.pilotId : null);
-  const me = {name: x.name || name, pilotId: x.pilotId || null, access: x.access === "all" ? "all" : "own", docsLink: /^https:\/\//.test(x.docsLink || "") ? x.docsLink : "", parts: PARTS.users.includes(name) || x.parts === "yes" || /#parts\b/i.test(String(x.notes || "")) || feats.includes("parts")};
+  const me = {name: x.name || name, pilotId: x.pilotId || null, access: x.access === "all" ? "all" : "own", docsLink: /^https:\/\//.test(x.docsLink || "") ? x.docsLink : "", parts: PARTS.everyone || PARTS.users.includes(name) || x.parts === "yes" || /#parts\b/i.test(String(x.notes || "")) || feats.includes("parts")};
   const wrapped = {c: b64(kC), me};
   if (tb) { wrapped.t = b64(blobs[tb].key); wrapped.tb = tb; }
   const extra = [];

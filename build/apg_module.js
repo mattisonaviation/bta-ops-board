@@ -168,11 +168,13 @@ async function ckShow() {
 }
 document.addEventListener("click", e => { if (e.target.closest("[data-ck]")) ckShow(); });
 addEventListener("online", () => { if (CKK) ckBoot(); });
-/* Parts & inventory: a tile that opens the BTA Parts page (inventory, count mode and verification) on claude.ai.
-   Shown only to logins the build marks with me.parts (Matt, plus anyone switched on in Crew logins). The person also
-   needs the BTA Parts page shared with their claude.ai account. */
+/* Parts & inventory: a tile for every crew login. The main link opens the parts lookup on this site (bins, search,
+   log taking/returning/moving a part; no account needed). The full BTA Parts app on claude.ai is a second link and
+   only works for people it is shared with. */
 const PT_URL = "https://claude.ai/artifact/864v1rgitQ5rJqHsFfHpfu";
+const PT_LOOKUP = "parts/";
 function ptTile() {
   if (!ME || !ME.parts) return "";
-  return `<a class="tile acc" href="${PT_URL}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="tile-h"><span class="ico">${ICON.mx}</span>Parts &amp; inventory</div><div class="tile-b"><span class="big" style="font:600 17px/1.3 var(--f-display)">Open BTA Parts</span></div><div class="tile-f">Stock, locations, count and verify · opens in claude.ai</div></a>`;
+  return `<div class="tile acc"><a href="${PT_LOOKUP}" style="text-decoration:none;color:inherit;display:block"><div class="tile-h"><span class="ico">${ICON.mx}</span>Parts &amp; inventory</div><div class="tile-b"><span class="big" style="font:600 17px/1.3 var(--f-display)">Find or log a part</span></div></a><div class="tile-f">Bins, search and logging · <a href="${PT_URL}" target="_blank" rel="noopener">Full parts app</a> (claude.ai)</div></div>`;
 }
+
