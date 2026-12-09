@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BTA Parts Lookup</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="../icons/favicon.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0A3976">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--brand:#0A3976;--ink:#0F1F33;--muted:#566377;--line:#D3DAE4;--bg:#F2F4F8;--s2:#E8EDF4;--crit:#B3372B;--critbg:#F8E0DC;--warn:#9A6514;--warnbg:#FAEFD9;--ok:#2C7A4C;--okbg:#E2F0E7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "IBM Plex Sans",system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
+header{background:var(--brand);color:#fff;padding:14px 16px calc(14px);display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:2}
+header img{height:30px;width:auto}
+header a{color:#fff;text-decoration:none;font:800 19px/1 Archivo,sans-serif;letter-spacing:.01em}
+header .sub{margin-left:auto;font-size:12px;opacity:.85;text-align:right}
+main{max-width:760px;margin:0 auto;padding:16px 14px 48px}
+h1{font:900 34px/1.05 Archivo,sans-serif;margin:4px 0 4px}
+h2{font:800 15px/1.2 Archivo,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:22px 4px 8px}
+.code{font-family:"IBM Plex Mono",monospace;font-weight:600}
+.muted{color:var(--muted)}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px 14px}
+.row{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none;min-height:44px}
+.row:last-child{border-bottom:0}
+.grow{flex:1;min-width:0}
+.t{font-weight:600;overflow-wrap:anywhere}
+.s{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.qty{font:600 18px/1 "IBM Plex Mono",monospace;text-align:right;white-space:nowrap}
+.qty small{display:block;font:500 12px/1.3 "IBM Plex Sans",sans-serif;color:var(--muted)}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:1px}
+.pill.bad{background:var(--critbg);color:var(--crit)}.pill.warn{background:var(--warnbg);color:var(--warn)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:10px;font-weight:600;text-decoration:none;font-size:16px;border:0;cursor:pointer}
+.btn.primary{background:var(--brand);color:#fff;flex:1 1 220px}
+.btn.sec{background:#fff;color:var(--brand);border:1.5px solid var(--brand);flex:1 1 180px}
+.btn[aria-disabled=true]{opacity:.5;pointer-events:none}
+input[type=search]{width:100%;min-height:50px;font:inherit;font-size:17px;padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+input[type=search]:focus{outline:2px solid var(--brand);border-color:var(--brand)}
+.banner{border-radius:10px;padding:12px 14px;margin:12px 0;font-size:15px}
+.banner.warn{background:var(--warnbg);color:#5f3f0c}.banner.bad{background:var(--critbg);color:#7a2219}.banner.info{background:var(--s2)}
+.sublabel{font:700 13px/1.2 "IBM Plex Mono",monospace;color:var(--brand);padding:14px 0 2px}
+footer{max-width:760px;margin:0 auto;padding:0 18px 32px;font-size:13px;color:var(--muted)}
+a.inline{color:var(--brand)}
+.row.tap{cursor:pointer;width:100%;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;text-align:left}
+.row.tap:active{background:var(--s2)}
+.go{font:600 13px/1 "IBM Plex Sans",sans-serif;color:var(--brand);white-space:nowrap}
+#sheet{position:fixed;inset:0;background:rgba(15,31,51,.45);display:none;align-items:flex-end;justify-content:center;z-index:5}
+#sheet.on{display:flex}
+#sheet .box{background:#fff;width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.lbl{font:700 13px/1.2 "IBM Plex Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:46px;padding:0 16px;border-radius:99px;border:1.5px solid var(--line);background:#fff;font:600 16px/1 "IBM Plex Sans",sans-serif;color:var(--ink);cursor:pointer}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.act{min-height:56px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font:700 16px/1.15 "IBM Plex Sans",sans-serif;color:var(--ink);cursor:pointer;padding:6px}
+.act.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.field{width:100%;min-height:50px;font:inherit;font-size:17px;padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper button{width:56px;height:52px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font:700 24px/1 "IBM Plex Sans",sans-serif;cursor:pointer;color:var(--ink)}
+.stepper input{width:90px;text-align:center;font:600 22px/1 "IBM Plex Mono",monospace;min-height:52px;border:1.5px solid var(--line);border-radius:12px}
+.big{width:100%;min-height:58px;border-radius:12px;border:0;background:var(--brand);color:#fff;font:800 19px/1 Archivo,sans-serif;margin-top:18px;cursor:pointer}
+.big:disabled{opacity:.6}
+.link{background:none;border:0;color:var(--brand);font:600 15px/1 "IBM Plex Sans",sans-serif;padding:12px 4px;cursor:pointer}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:14px 18px;border-radius:12px;font-weight:600;display:none;z-index:6;max-width:90vw}
+
+</style>
+</head>
+<body>
+<header><img id="logo" src="logo.svg" alt="Blue Tide Aviation"><a href="#">BTA Parts Lookup</a><div class="sub" id="stamp"></div></header>
+<main id="app"><div class="card"><div class="row">Loading…</div></div></main>
+<div id="sheet" onclick="if(event.target.id==='sheet')closeLog()"><div class="box" id="box" role="dialog" aria-modal="true" aria-label="Log a part"></div></div><div id="toast" role="status"></div>
+<footer>List from the BTA Parts app, refreshed every hour. Tap any part to log taking, returning or moving it. Crew can also use the app.</footer>
+<script>
+const APP="https://claude.ai/artifact/864v1rgitQ5rJqHsFfHpfu";
+const BASE_LOCS=[{"code": "SHELF1", "name": "Shelf 1 (top)", "desc": "Lighting, control cables, sell box", "parent": null}, {"code": "SHELF2", "name": "Shelf 2 (upper middle)", "desc": "Seals and packings, hardware, electrical", "parent": null}, {"code": "SHELF3", "name": "Shelf 3 (lower middle)", "desc": "Engine and fuel, airframe mechanical, Risk Kit restock", "parent": null}, {"code": "SHELF4", "name": "Shelf 4 (bottom)", "desc": "Rotables and avionics, heavy components, fluids, unserviceable tote", "parent": null}, {"code": "LIGHTING", "name": "Lighting", "desc": "Bulbs, lamps, nav, strobe and landing light parts", "parent": "SHELF1"}, {"code": "S1-CABLES", "name": "Control cables", "desc": "Cables, turnbuckles, clips, pulleys", "parent": "SHELF1"}, {"code": "SELL-BOX", "name": "Sell box", "desc": "Surplus to sell. Not for use on N282BT", "parent": "SHELF1"}, {"code": "S2-SEALS", "name": "Seals and packings", "desc": "O-rings by dash size, MS / AS packings, gaskets", "parent": "SHELF2"}, {"code": "S2-HARDWARE", "name": "Hardware", "desc": "AN / MS bolts, nuts, washers, screws, cotter pins, safety wire", "parent": "SHELF2"}, {"code": "S2-ELEC", "name": "Electrical", "desc": "Breakers, relays, connectors, pins, terminals, fuses", "parent": "SHELF2"}, {"code": "S3-ENGFUEL", "name": "Engine and fuel", "desc": "PT6 filters and elements, ignition, fuel system parts", "parent": "SHELF3"}, {"code": "S3-AIRFRAME", "name": "Airframe mechanical", "desc": "Brake parts, bearings, hinges, hydraulic fittings", "parent": "SHELF3"}, {"code": "S3-RISKKIT", "name": "Risk Kit restock", "desc": "Spares to refill the black Risk Kit on N282BT", "parent": "SHELF3"}, {"code": "S4-ROTABLES", "name": "Rotables and avionics", "desc": "Serialized units in ESD boxes", "parent": "SHELF4"}, {"code": "S4-HEAVY", "name": "Heavy components", "desc": "Batteries, accumulators, screw jacks", "parent": "SHELF4"}, {"code": "LUBRICANTS", "name": "Fluids and lubricants", "desc": "Oil, hydraulic fluid, grease", "parent": "SHELF4"}, {"code": "QUARANTINE", "name": "Unserviceable tote", "desc": "Tagged unserviceable parts only. Do not use", "parent": "SHELF4"}, {"code": "DOGHOUSE", "name": "Doghouse", "desc": "Tools and ground equipment", "parent": null}, {"code": "DH-JACKING", "name": "Jacking tote", "desc": "Jack adapters, pads, pins, jacking hardware", "parent": "DOGHOUSE"}, {"code": "DH-STRAPS", "name": "Tie-downs and straps tote", "desc": "Ratchet straps, tie-down rings, chains", "parent": "DOGHOUSE"}, {"code": "DH-CARGONET", "name": "Cargo nets and pallet locks tote", "desc": "Cargo nets, pallet locks, net hardware", "parent": "DOGHOUSE"}, {"code": "DH-DEICE", "name": "De-ice repair tote", "desc": "Boot repair kit, adhesive, cleaner", "parent": "DOGHOUSE"}];
+let D={updated:null,form:{},locations:[],parts:[]};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let LOCS={};
+function buildLocs(){LOCS={};for(const l of BASE_LOCS)LOCS[l.code]={...l};for(const l of (D.locations||[])){LOCS[l.code]={...(LOCS[l.code]||{}),...Object.fromEntries(Object.entries(l).filter(([k,v])=>v!==""&&v!=null))}}}
+const kids=c=>Object.values(LOCS).filter(l=>l.parent===c).sort((a,b)=>a.code.localeCompare(b.code,undefined,{numeric:true}));
+const inLoc=c=>D.parts.filter(p=>p.loc===c);
+const deepCount=c=>inLoc(c).length+kids(c).reduce((n,k)=>n+deepCount(k.code),0);
+function ago(iso){if(!iso)return "";const m=Math.round((Date.now()-Date.parse(iso))/60000);if(m<1)return "just now";if(m<60)return m+" min ago";const h=Math.round(m/60);return h<48?h+" hr ago":Math.round(h/24)+" days ago"}
+function pill(p){const c=(p.cond||"").toLowerCase();if(p.status==="quarantine"||c.startsWith("unserv")||c==="as removed")return '<span class="pill bad">Unserviceable</span>';return ""}
+function partRow(p,showLoc){return `<button type="button" class="row tap" onclick="openLog(${p._i})"><div class="grow"><div class="t"><span class="code">${esc(p.pn)}</span>${pill(p)}</div><div class="s">${esc(p.desc||"")}${p.sn?` · S/N <span class="code">${esc(p.sn)}</span>`:""}${showLoc?` · ${esc(p.loc)}`:""}</div></div><div class="qty">${esc(p.qty??"")}<small>${esc(p.uom||"")}</small></div></button>`}
+const sortParts=a=>a.slice().sort((x,y)=>String(x.pn).localeCompare(String(y.pn),undefined,{numeric:true}));
+function staleBanner(){if(!D.updated)return `<div class="banner info">The parts list hasn't loaded from the app yet. It fills in at the next hourly refresh.</div>`;
+  const h=(Date.now()-Date.parse(D.updated))/3600000;return h>3?`<div class="banner warn">This list was last refreshed ${ago(D.updated)}. Recent moves may not show yet.</div>`:""}
+function vLoc(code){const l=LOCS[code];const ks=kids(code);const own=sortParts(inLoc(code));
+  if(!l&&!own.length)return `<h1 class="code">${esc(code)}</h1><div class="banner warn">This location isn't in the list. Check the label, or ask maintenance.</div>`+vHomeLink();
+  const quar=code==="QUARANTINE";
+  let h=`<div class="muted code" style="font-size:14px">${l&&l.parent?`<a class="inline" href="#${encodeURIComponent(l.parent)}">${esc(l.parent)}</a> › `:""}${esc(code)}</div><h1>${esc(l?l.name:code)}</h1>${l&&l.desc?`<div class="muted">${esc(l.desc)}</div>`:""}`;
+  if(quar)h+=`<div class="banner bad"><b>Do not use anything in this tote.</b> Parts here are tagged unserviceable.</div>`;
+  h+=`<div class="banner info" style="margin-top:12px"><b>Taking or returning something?</b> Tap the part below. Not listed? <button type="button" class="link" style="padding:0" onclick="openLog(-1,'${esc(code)}')">Log a part that's not on the list</button></div>`;
+  h+=staleBanner();
+  h+=`<h2>${ks.length?"Loose on this "+(code.startsWith("SHELF")?"shelf":"location"):"In this location"} (${own.length})</h2><div class="card">${own.length?own.map(p=>partRow(p)).join(""):`<div class="row muted">${ks.length?"Nothing loose here.":"Nothing recorded here yet."}</div>`}</div>`;
+  for(const k of ks){const ps=sortParts(inLoc(k.code));h+=`<h2><a class="inline" href="#${encodeURIComponent(k.code)}" style="color:inherit">${esc(k.name)} · <span class="code">${esc(k.code)}</span> (${ps.length})</a></h2><div class="card">${ps.length?ps.map(p=>partRow(p)).join(""):`<div class="row muted">Empty.</div>`}</div>`}
+  return h+`<div class="actions"><a class="btn sec" href="#">Search all parts</a><a class="btn sec" href="${APP}#loc-${encodeURIComponent(code)}" target="_blank" rel="noopener">Crew: open in BTA Parts app</a></div>`}
+const vHomeLink=()=>`<div class="actions"><a class="btn sec" href="#">Search all parts</a></div>`;
+function vHome(){const top=Object.values(LOCS).filter(l=>!l.parent||!LOCS[l.parent]);
+  const order=c=>c.startsWith("SHELF")?0:c==="DOGHOUSE"?1:2;
+  top.sort((a,b)=>order(a.code)-order(b.code)||a.code.localeCompare(b.code,undefined,{numeric:true}));
+  return `<h1>Find a part</h1><div class="muted" style="margin-bottom:12px">Search by part number or name, or scan the QR code on a bin.</div>
+  <input type="search" id="q" placeholder="Part number or name" autocomplete="off" autocapitalize="characters" oninput="search(this.value)" aria-label="Search parts">
+  <div id="res"></div>${staleBanner()}
+  <h2>Locations</h2><div class="card">${top.map(l=>locRow(l,0)+kids(l.code).map(k=>locRow(k,1)).join("")).join("")}</div>`}
+function locRow(l,d){return `<a class="row" href="#${encodeURIComponent(l.code)}" style="padding-left:${d*18}px"><div class="grow"><div class="t">${d?"↳ ":""}${esc(l.name)}</div><div class="s code">${esc(l.code)}</div></div><div class="qty">${deepCount(l.code)}<small>items</small></div></a>`}
+function search(q){const n=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");const k=n(q);const el=$("#res");if(k.length<2){el.innerHTML="";return}
+  const words=q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hits=D.parts.filter(p=>n(p.pn).includes(k)||n(p.sn).includes(k)||words.every(w=>String(p.desc||"").toLowerCase().includes(w))).slice(0,60);
+  el.innerHTML=`<h2>${hits.length?hits.length+(hits.length===60?"+":"")+" found":"No match"}</h2>`+(hits.length?`<div class="card">${sortParts(hits).map(p=>partRow(p,true)).join("")}</div>`:`<div class="muted" style="margin:0 4px">Try fewer characters, or ask maintenance. Installed parts are not listed.</div>`)}
+function render(){buildLocs();const code=decodeURIComponent(location.hash.slice(1)).toUpperCase();
+  $("#stamp").textContent=D.updated?"Updated "+ago(D.updated):"";
+  $("#app").innerHTML=code?vLoc(code):vHome();if(!code&&$("#q"))$("#q").value="";window.scrollTo(0,0)}
+
+// ---------- quick log ----------
+const ENT={name:"entry.207922364",loc:"entry.471460917",what:"entry.275158155",pn:"entry.1498893915",sn:"entry.2040984721",qty:"entry.1731112883",notes:"entry.6370737"};
+const ACTS=[["take","Taking it","Took it out to use or install"],["back","Putting it back","Put it back / put it away here"],["move","Moving it","Moved it to another location"],["order","Need more","Need to order more"]];
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let L={};
+function names(){return store.get("bta_names",[])}
+function openLog(i,code){const p=i>=0?D.parts[i]:null;L={p,loc:p?p.loc:code,name:names()[0]||"",newName:!names().length,act:"take",qty:1,dest:"",note:"",pn:"",wrong:false};drawLog();$("#sheet").classList.add("on")}
+function closeLog(){$("#sheet").classList.remove("on")}
+function setL(k,v){L[k]=v;drawLog()}
+function drawLog(){const p=L.p;const ns=names();const lc=LOCS[L.loc];
+  const destOpts=Object.values(LOCS).filter(l=>l.code!==L.loc).sort((a,b)=>a.code.localeCompare(b.code,undefined,{numeric:true})).map(l=>`<option value="${esc(l.code)}" ${l.code===L.dest?"selected":""}>${esc(l.code)} · ${esc(l.name)}</option>`).join("")+`<option value="N282BT" ${L.dest==="N282BT"?"selected":""}>N282BT · on the aircraft</option>`;
+  $("#box").innerHTML=`<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><div class="code" style="font-size:20px;font-weight:600">${p?esc(p.pn):"Part not on the list"}</div><div class="muted">${p?esc(p.desc||""):""} ${p&&p.sn?"· S/N "+esc(p.sn):""}</div><div class="muted code" style="font-size:13px">${esc(L.loc)}${lc?" · "+esc(lc.name):""}${p?" · "+esc(p.qty)+" here":""}</div></div><button type="button" class="link" onclick="closeLog()" aria-label="Close">✕</button></div>
+  ${p?"":`<div class="lbl">Part number</div><input class="field code" id="lpn" value="${esc(L.pn)}" autocapitalize="characters" placeholder="e.g. MS28775-249" oninput="L.pn=this.value">`}
+  <div class="lbl">Who are you?</div>
+  ${ns.length&&!L.newName?`<div class="chips">${ns.map(n=>`<button type="button" class="chip ${n===L.name?"on":""}" onclick="setL('name',this.textContent)">${esc(n)}</button>`).join("")}<button type="button" class="chip" onclick="L.newName=true;L.name='';drawLog();setTimeout(()=>$('#lname').focus(),30)">+ Someone else</button></div>`
+   :`<input class="field" id="lname" value="${esc(L.name)}" placeholder="First and last name" autocomplete="name" oninput="L.name=this.value">`}
+  <div class="lbl">What are you doing?</div>
+  <div class="acts">${ACTS.map(([k,t])=>`<button type="button" class="act ${L.act===k&&!L.wrong?"on":""}" onclick="L.wrong=false;setL('act','${k}')">${t}</button>`).join("")}</div>
+  ${L.act==="move"&&!L.wrong?`<div class="lbl">Moving it to</div><select class="field" onchange="L.dest=this.value"><option value="">Choose…</option>${destOpts}</select>`:""}
+  <div class="lbl">How many</div>
+  <div class="stepper"><button type="button" onclick="setL('qty',Math.max(1,(+L.qty||1)-1))" aria-label="One fewer">−</button><input inputmode="decimal" value="${esc(L.qty)}" aria-label="Quantity" oninput="L.qty=this.value"><button type="button" onclick="setL('qty',(+L.qty||0)+1)" aria-label="One more">+</button></div>
+  <div class="lbl">Note (optional)</div>
+  <input class="field" value="${esc(L.note)}" placeholder="${L.act==="take"?"Aircraft, squawk or work order":"Anything we should know"}" oninput="L.note=this.value">
+  <button type="button" class="big" id="lgo" onclick="sendLog()">${L.wrong?"Report it":"Log it"}</button>
+  <button type="button" class="link" onclick="L.wrong=!L.wrong;drawLog()">${L.wrong?"Back to logging a move":"Something's wrong (missing, damaged, wrong label)"}</button>`;
+  if(L.newName&&!L.name)setTimeout(()=>{const e=$("#lname");if(e&&document.activeElement.tagName!=="INPUT")e.focus()},30)}
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",4000)}
+function sendLog(){const name=(L.name||"").trim();if(!name){toast("Pick or type your name");return}
+  const pn=L.p?L.p.pn:(L.pn||"").trim().toUpperCase();if(!pn){toast("Type the part number");return}
+  if(L.act==="move"&&!L.wrong&&!L.dest){toast("Choose where it's going");return}
+  const f=D.form||{};if(!f.url){toast("The log isn't connected yet. Tell maintenance.");return}
+  const what=L.wrong?"Something is wrong (missing, damaged, label error)":ACTS.find(a=>a[0]===L.act)[2];
+  const notes=[L.act==="move"&&!L.wrong?"To "+L.dest:"",L.note].filter(Boolean).join(". ");
+  const q=new URLSearchParams();q.set(ENT.name,name);q.set(ENT.loc,L.loc);q.set(ENT.what,what);q.set(ENT.pn,pn);if(L.p&&L.p.sn)q.set(ENT.sn,L.p.sn);q.set(ENT.qty,String(L.qty||1));if(notes)q.set(ENT.notes,notes);
+  const ns=[name,...names().filter(n=>n.toLowerCase()!==name.toLowerCase())].slice(0,8);store.set("bta_names",ns);
+  const url=f.url.replace(/\/viewform.*$/,"/formResponse");q.set("submit","Submit");
+  const b=$("#lgo");if(b){b.disabled=true;b.textContent="Sending…"}
+  fetch(url,{method:"POST",mode:"no-cors",body:q}).then(()=>{closeLog();toast(`Logged. Thanks, ${name.split(" ")[0]}. The list updates within the hour.`)})
+  .catch(()=>{if(b){b.disabled=false;b.textContent="Try again"}toast("Couldn't send. Check your signal and tap again.")})}
+window.addEventListener("hashchange",render);
+fetch("data.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{D={...D,...j};D.parts.forEach((p,i)=>p._i=i);render()}).catch(()=>{render();$("#app").insertAdjacentHTML("afterbegin",'<div class="banner bad">Couldn\'t load the parts list. Check your connection and reload.</div>')});
+</script>
+</body>
+</html>
